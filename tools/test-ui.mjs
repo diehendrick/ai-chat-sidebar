@@ -80,10 +80,8 @@ try {
 
   // 2. gear opens, Done closes (the reported bug)
   const toggled = JSON.parse(await evalIn(base, `(async () => {
-    // settings now lives in the overflow menu (cog entry)
-    document.getElementById('btn-menu').click();
-    await new Promise(r => setTimeout(r, 120));
-    document.querySelector('[data-action="settings"]').click();
+    // settings is an always-visible header button (top right)
+    document.getElementById('btn-settings').click();
     await new Promise(r => setTimeout(r, 200));
     const opened = !document.getElementById('settings').hidden;
     document.getElementById('settings-close').click();
@@ -93,7 +91,7 @@ try {
       pickButtons: document.querySelectorAll('.provider-row .pick').length,
       activePicks: document.querySelectorAll('.provider-row .pick.is-active').length });
   })()`));
-  check('overflow menu opens settings', toggled.opened === true, String(toggled.opened));
+  check('header settings button opens settings', toggled.opened === true, String(toggled.opened));
   check('Done closes settings (bug fixed)', toggled.closed === true, String(toggled.closed));
   check('provider selector available inside settings', toggled.pickButtons === 5 && toggled.activePicks === 1, `picks=${toggled.pickButtons} active=${toggled.activePicks}`);
 

@@ -24,7 +24,7 @@ workflow with browser-extension APIs.
 | Full-page capture | Scroll-and-stitch, so fixed/sticky headers don't repeat (Chromium's `captureBeyondViewport` duplicates them). The page visibly scrolls while capturing. |
 | Multi-area capture | Drag as many rectangles as you want, `Enter` to finish, `Esc` to cancel; areas are stitched into one image. |
 | Reset LLM chat | Reloads the provider panel to a clean conversation. |
-| Compare providers | "Clash of GPTs" grid: 2–4 providers side by side in one tab. |
+| Compare providers | "Clash of GPTs" grid: 2–4 providers side by side in one tab. **One prompt, all providers**: type once in the bottom box, Enter sends it to every selected pane (each pane shows *Sent ✓* or why it failed). |
 | Settings | Provider list, active-provider radio, defaults reset. |
 
 Copy and screenshot always target **the page you are browsing** (the active tab), never the panel
@@ -64,12 +64,18 @@ panel in a narrow window instead.
 
 ## Usage
 
-- Toolbar on the right: **Copy**, **Screenshot**, **Reset** — the three you use most — plus a `⋮`
-  menu with the rest (reload, open in tab, floating window, compare, settings).
+- The header holds the provider picker and, top right, **Compare** and **Providers & settings**.
+  Page actions sit in a bar at the **bottom** of the panel, next to the chat input: **Copy**,
+  **Screenshot**, **Reset** — the three you use most — plus a `⋮` menu (opens upward) with the
+  rest (reload, open in new tab, floating window).
+- In Compare, the bottom box sends one prompt to all selected providers (`Enter` sends,
+  `Shift+Enter` adds a line). It works by typing into each provider's own chat box, so you must be
+  signed in there; if a site changes its layout, that pane shows a warning and you can still type
+  in it directly.
 - `Alt+click` on Copy/Screenshot switches the scope (whole page / full page).
 - In the `⋮` menu, *Page actions* holds every variant: copy content only, copy whole page,
   screenshot visible area, screenshot full page, screenshot selected areas.
-- After a capture the **result tray** appears at the bottom: *Insert into chat*, *Annotate*,
+- After a capture the **result tray** appears just above the bottom bar: *Insert into chat*, *Annotate*,
   *Download*, or dismiss. *Annotate* opens an editor window; **Send to chat** there returns the
   flattened image to the panel and copies it.
 
@@ -102,6 +108,7 @@ Automated checks live in `tools/` and drive a real Chromium over CDP (headless):
 ```bash
 node tools/test-scopes.mjs        # copy scopes, screenshot scopes, toolbar/menu structure
 node tools/test-ui.mjs            # settings drawer, default provider, compare view
+node tools/test-broadcast.mjs     # one prompt -> all compare panes (fake chat pages)
 node tools/test-annotate.mjs      # result tray + annotation editor round-trip
 node tools/validate-extension.mjs extension   # manifest ↔ files, PNG decode
 node tools/visual-fullpage.mjs    # writes docs/fullpage-sample.png for visual inspection

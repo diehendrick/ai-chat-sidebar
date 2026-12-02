@@ -1,8 +1,8 @@
 // AI Chat Sidebar — side panel controller.
 // Mirrors the native BrowserOS "Chat" (ThirdPartyLlm) panel.
 //
-// Toolbar: three frequent actions on the trailing edge (copy, screenshot, reset)
-// plus an overflow menu for everything rare. Copy + screenshot act on the page
+// Header: provider picker, plus Compare and Settings on the right. Bottom bar: three frequent actions (copy,
+// screenshot, reset) plus an overflow menu (opens upward) for everything rare. Copy + screenshot act on the page
 // the user is browsing (the active tab), and each offers a scope choice:
 //   copy      -> page content only (default) | whole page
 //   screenshot-> visible area (default) | full page | selected area
@@ -886,6 +886,8 @@ els.menu.addEventListener('keydown', (e) => {
 });
 
 els.pickerBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePicker(); });
+$('btn-compare').addEventListener('click', () => openCompare());
+$('btn-settings').addEventListener('click', () => showSettings());
 els.menuBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(); });
 
 document.addEventListener('click', (e) => {

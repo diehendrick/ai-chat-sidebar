@@ -147,7 +147,9 @@ try {
       toolbar: [...document.querySelectorAll('.bar-actions > button.icon, .bar-actions .menu-wrap > button.icon')].map(b => b.id),
       actions: [...document.querySelectorAll('#menu [role=menuitem]')].map(i => i.dataset.action),
       labels: [...document.querySelectorAll('#menu [role=menuitem]')].map(i => i.textContent.trim()),
-      hasCog: [...document.querySelectorAll('#menu [role=menuitem]')].some(i => i.dataset.action === 'settings')
+      header: [...document.querySelectorAll('header.bar .bar-top-actions > button.icon')].map(b => b.id),
+      bottom: Boolean(document.querySelector('footer.bar-bottom .bar-actions')),
+      menuHasMoved: [...document.querySelectorAll('#menu [role=menuitem]')].some(i => ['settings', 'compare'].includes(i.dataset.action))
     })`,
     returnByValue: true
   }, panelS.sessionId);
@@ -155,7 +157,9 @@ try {
 
   check('toolbar keeps only frequent actions + overflow', JSON.stringify(u.toolbar) === JSON.stringify(['btn-copy', 'btn-shot', 'btn-reset', 'btn-menu']), JSON.stringify(u.toolbar));
   check('menu exposes all 5 page actions', ['copy-content', 'copy-whole', 'shot-visible', 'shot-full', 'shot-region'].every((a) => u.actions.includes(a)), JSON.stringify(u.actions));
-  check('settings lives in the overflow menu', u.hasCog === true, JSON.stringify(u.labels));
+  check('compare + settings are header buttons (top right)', JSON.stringify(u.header) === JSON.stringify(['btn-compare', 'btn-settings']), JSON.stringify(u.header));
+  check('page actions live in the bottom bar', u.bottom === true, String(u.bottom));
+  check('compare/settings no longer duplicated in the menu', u.menuHasMoved === false, JSON.stringify(u.labels));
 
   const ok = checks.every((c) => c.pass);
   console.log(JSON.stringify({ ok, checks }, null, 2));

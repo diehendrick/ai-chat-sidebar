@@ -55,6 +55,14 @@ body {
   flex: 0 0 auto;
 }
 
+/* Bottom action bar: same look as the header, pinned under the chat. */
+.bar-bottom {
+  justify-content: flex-end;
+  border-bottom: 0;
+  border-top: 1px solid var(--bar-border);
+  padding-block: 5px;
+}
+
 .bar-left {
   display: flex;
   align-items: center;
@@ -127,6 +135,7 @@ body {
 
 /* Action cluster: frequent actions first (trailing edge), overflow last.
    Groups are separated by space only — no divider line in the toolbar. */
+.bar-top-actions { display: flex; align-items: center; gap: 2px; }
 .bar-actions { display: flex; align-items: center; gap: 2px; }
 .bar-actions .menu-wrap { margin-inline-start: 6px; }
 
@@ -311,9 +320,12 @@ body {
 .menu {
   position: absolute;
   z-index: 40;
-  top: calc(100% + 8px);
+  /* opens upward: the trigger sits in the bottom bar */
+  bottom: calc(100% + 8px);
   right: 0;
   min-width: 236px;
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
   margin: 0;
   padding: 4px;
   list-style: none;
@@ -343,7 +355,7 @@ body {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 14px;
+  bottom: 56px; /* clear of the bottom action bar */
   transform: translateX(-50%);
   max-width: calc(100% - 20px);
   padding: 8px 12px;

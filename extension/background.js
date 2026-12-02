@@ -76,6 +76,39 @@ async function applyFrameRules() {
 
   await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds, addRules: rules });
   console.log('[chat-panel] frame rules synced:', rules.length);
+
+  await registerBroadcastScript(providers);
+}
+
+// "One prompt, all providers": broadcast.js runs inside every provider iframe so
+// the compare page can type a prompt into each one. Registered per provider
+// host (not <all_urls>) and it ignores top-level tabs.
+const BROADCAST_ID = 'acs-broadcast';
+
+function matchPattern(urlString) {
+  try {
+    const u = new URL(urlString);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+    return `${u.protocol}//${u.hostname}/*`; // match patterns ignore the port
+  } catch {
+    return null;
+  }
+}
+
+async function registerBroadcastScript(providers) {
+  if (!chrome.scripting?.registerContentScripts) return;
+  const matches = [...new Set(providers.map((p) => matchPattern(p.url)).filter(Boolean))];
+  const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [BROADCAST_ID] });
+  if (existing.length) await chrome.scripting.unregisterContentScripts({ ids: [BROADCAST_ID] });
+  if (!matches.length) return;
+  await chrome.scripting.registerContentScripts([{
+    id: BROADCAST_ID,
+    js: ['broadcast.js'],
+    matches,
+    allFrames: true,
+    runAt: 'document_idle',
+    persistAcrossSessions: true
+  }]);
 }
 
 /* ----------------------------------------------------------- compatibility */
